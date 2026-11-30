@@ -13,6 +13,7 @@
     @vite('resources/css/global.css')
     @vite('resources/css/costcalculator.css')
     @vite('resources/js/costcalculator.js')
+    @vite('resources/css/ai-assistant.css')
 </head>
 
 <body>
