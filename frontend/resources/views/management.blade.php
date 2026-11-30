@@ -85,7 +85,7 @@
                         </button>
                     </div>
 
-                    <div class="wallet-container d-flex justify-content-center align-items-center">
+                    <div class="wallet-container">
                         @forelse ($wallets as $wallet)
                             <div class="wallet-card card">
                                 <div class="wallet-header">
@@ -96,6 +96,7 @@
                                     <div class="dropdown">
                                         <button class="wallet-menu"
                                                 data-bs-toggle="dropdown"
+                                                aria-expanded="false"
                                                 type="button">
                                             <i class="bi bi-three-dots"></i>
                                         </button>
@@ -135,7 +136,7 @@
                                     </div>
                                 </div>
 
-                                <h3>{{ $wallet->name }}</h3>
+                                <h3 title="{{ $wallet->name }}">{{ $wallet->name }}</h3>
 
                                 <p class="description">
                                     {{ $wallet->description ?: 'Tidak ada deskripsi.' }}
@@ -152,7 +153,7 @@
                                 </div>
                             </div>
                         @empty
-                            <div class="text-center py-5">
+                            <div class="wallet-empty text-center py-5">
                                 <i class="bi bi-wallet2 fs-1"></i>
                                 <h4 class="mt-3">Belum ada wallet</h4>
                                 <p>Buat wallet untuk mulai mengatur anggaran.</p>
