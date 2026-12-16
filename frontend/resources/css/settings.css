@@ -1,0 +1,266 @@
+.page-head {
+    line-height: 1.4;
+    padding: 4px 8px 0;
+}
+
+.page-head h2 {
+    font-weight: 600;
+}
+
+.page-head p {
+    color: var(--text-secondary);
+}
+
+.set-card {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 24px;
+    background: var(--bg-card);
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.set-card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.set-card-head h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.set-card-head p {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.set-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 14px;
+    background: rgba(77, 143, 79, 0.12);
+}
+
+.set-icon i {
+    color: var(--primary);
+    font-size: 1.2rem;
+}
+
+/* Form */
+
+.set-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.set-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.set-field label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.set-field input,
+.set-field select {
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: var(--bg-card);
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.set-field input:focus,
+.set-field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(77, 143, 79, 0.15);
+}
+
+.set-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.set-error {
+    display: block;
+    min-height: 18px;
+    margin-top: 8px;
+    color: var(--red);
+    font-size: 0.75rem;
+}
+
+.btn-save,
+.btn-reset {
+    height: 44px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.btn-save {
+    background: var(--primary);
+    color: var(--text-light);
+}
+
+.btn-save:hover {
+    background: var(--primary-dark);
+}
+
+.btn-reset {
+    background: #fdeaea;
+    color: var(--red);
+}
+
+.btn-reset:hover {
+    background: var(--red);
+    color: var(--text-light);
+}
+
+/* Toggles */
+
+.set-toggles {
+    display: flex;
+    flex-direction: column;
+}
+
+.set-toggle {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+}
+
+.set-toggle:last-child {
+    border-bottom: 0;
+}
+
+.set-toggle h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.set-toggle p {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.set-toggle input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.switch {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #d4d4d4;
+    transition: background 0.2s;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s;
+}
+
+.set-toggle input:checked + .switch {
+    background: var(--primary);
+}
+
+.set-toggle input:checked + .switch::after {
+    transform: translateX(20px);
+}
+
+.set-toggle input:focus-visible + .switch {
+    box-shadow: 0 0 0 3px rgba(77, 143, 79, 0.3);
+}
+
+/* Danger */
+
+.set-danger .set-icon {
+    background: #fdeaea;
+}
+
+.set-danger .set-icon i {
+    color: var(--red);
+}
+
+.set-danger .set-actions {
+    margin-top: 0;
+}
+
+/* Toast */
+
+.set-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    padding: 12px 20px;
+    border-radius: 14px;
+    background: var(--primary-dark);
+    color: var(--text-light);
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: 0.25s;
+    z-index: 2000;
+}
+
+.set-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+    .set-card {
+        padding: 16px;
+    }
+
+    .set-actions {
+        justify-content: stretch;
+    }
+
+    .btn-save,
+    .btn-reset {
+        width: 100%;
+    }
+}

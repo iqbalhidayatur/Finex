@@ -41,8 +41,21 @@
 
     <div class="menu d-flex flex-column">
         <p>General</p>
-        <a href="">Setting</a>
-        <a href="">Help</a>
-        <a href="" class="logout">Logout</a>
+        <a href="{{ url('/settings') }}"
+            class="{{ request()->is('settings') ? 'active' : '' }}">
+            Setting
+        </a>
+
+        <a href="{{ url('/help') }}"
+            class="{{ request()->is('help') ? 'active' : '' }}">
+            Help
+        </a>
+        <form action="{{ route('logout') }}" method="POST" class="logout-form">
+            @csrf
+            <button type="submit" class="logout">
+                <span>Logout</span>
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </form>
     </div>
 </div>
