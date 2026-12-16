@@ -3,9 +3,11 @@
         <i class="bi bi-bell-fill"></i>
     </div>
 
-    <div class="btn-header d-flex justify-content-center align-items-center">
+    <a href="{{ url('/settings') }}"
+        class="btn-header d-flex justify-content-center align-items-center"
+        aria-label="Settings">
         <i class="bi bi-gear-fill"></i>
-    </div>
+    </a>
 
     <button
         type="button"

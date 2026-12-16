@@ -105,3 +105,30 @@ a {
     height: 100%;
     object-fit: cover;
 }
+
+.form-errors {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background-color: #fdeaea;
+    border: 1px solid #f5bcbc;
+    border-radius: 8px;
+    color: #cb2929;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.form-errors ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.form-errors li {
+    margin-bottom: 5px;
+}
+
+.form-errors li:last-child {
+    margin-bottom: 0;
+}

@@ -248,11 +248,16 @@ async function submitTransaction(form) {
 
         console.log("DATA TRANSAKSI:", payload);
 
+        const apiToken = document
+            .querySelector('meta[name="api-token"]')
+            ?.getAttribute("content");
+
         const response = await fetch(form.dataset.apiUrl, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 Accept: "application/json",
+                Authorization: `Bearer ${apiToken}`,
             },
             body: JSON.stringify(payload),
         });

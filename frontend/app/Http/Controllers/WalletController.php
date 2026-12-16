@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class WalletController extends Controller
 {
@@ -17,12 +18,18 @@ class WalletController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->get($this->apiUrl());
 
             $response->throw();
 
             return collect($response->json());
         } catch (\Throwable $e) {
+            Log::error('Gagal mengambil wallet dari backend', [
+                'message' => $e->getMessage(),
+                'user_id' => session('api_user.id'),
+            ]);
+
             return collect();
         }
     }
@@ -68,6 +75,7 @@ class WalletController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->post($this->apiUrl(), $validated);
 
             if ($response->failed()) {
@@ -100,6 +108,7 @@ class WalletController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->put($this->apiUrl() . '/' . $id, $validated);
 
             if ($response->failed()) {
@@ -125,6 +134,7 @@ class WalletController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->delete($this->apiUrl() . '/' . $id);
 
             if ($response->failed()) {

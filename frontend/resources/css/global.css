@@ -184,8 +184,35 @@ aside {
     color: var(--text-secondary);
 }
 
-.logout {
+.menu .logout-form {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.menu .logout {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 12px 12px;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: left;
+    cursor: pointer;
+}
+
+.menu .logout:hover {
     color: var(--red);
+}
+
+.menu .logout i {
+    font-size: 1.2rem;
 }
 
 /* Header */

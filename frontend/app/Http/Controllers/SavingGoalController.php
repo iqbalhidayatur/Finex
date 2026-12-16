@@ -8,6 +8,21 @@ use Illuminate\Validation\ValidationException;
 
 class SavingGoalController extends Controller
 {
+    private function userId(): int
+    {
+        $userId = session('api_user.id');
+
+        abort_unless($userId, 401, 'Silakan login terlebih dahulu.');
+
+        return (int) $userId;
+    }
+
+    private function ownedGoal(SavingGoal $savingGoal): SavingGoal
+    {
+        return SavingGoal::where('user_id', $this->userId())
+            ->findOrFail($savingGoal->id);
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -18,6 +33,8 @@ class SavingGoalController extends Controller
             'target_date' => ['nullable', 'date', 'after_or_equal:today'],
         ]);
 
+        $validated['user_id'] = $this->userId();
+
         SavingGoal::create($validated);
 
         return redirect()
@@ -27,6 +44,8 @@ class SavingGoalController extends Controller
 
     public function update(Request $request, SavingGoal $savingGoal)
     {
+        $savingGoal = $this->ownedGoal($savingGoal);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -44,7 +63,7 @@ class SavingGoalController extends Controller
 
     public function destroy(SavingGoal $savingGoal)
     {
-        $savingGoal->delete();
+        $this->ownedGoal($savingGoal)->delete();
 
         return redirect()
             ->route('dashboard')
@@ -53,6 +72,8 @@ class SavingGoalController extends Controller
 
     public function addSavings(Request $request, SavingGoal $savingGoal)
     {
+        $savingGoal = $this->ownedGoal($savingGoal);
+
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'gt:0', 'max:9999999999999.99'],
         ]);

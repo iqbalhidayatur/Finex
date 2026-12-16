@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +12,6 @@
     @vite('resources/css/app.css')
 
     <title>Sign in</title>
-
 </head>
 <body>
     <main>
@@ -19,17 +19,47 @@
             <div class="hero">
                 <img src="{{ asset('assets/images/FinexPrimary.png') }}" alt="Logo">
             </div>
+
             <div class="form d-flex align-items-center flex-column">
-                <div class="form-input">
+                <form class="form-input" method="POST" action="{{ route('login.submit') }}">
+                    @csrf
+
                     <h1>Sign in</h1>
                     <p>Enter your email and password here</p>
-                    <input type="email" placeholder="Email">
-                    <input type="password" placeholder="Password">
-                    <p class="pt-3 d-flex w-100 justify-content-end"><a href="">Forgot Password?</a></p>
-                    <button class="signin" onclick="window.location.href='{{ url('/dashboard') }}'">Sign in</button>
-                    <button class="google" onclick="window.location.href='{{ url('/dashboard') }}'"><i class="bi bi-google"></i> Sign in with google</button>
-                </div>
-                <p><a href="/register">Dont have an Account? Sign up</a></p>
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Email"
+                        value="{{ old('email') }}"
+                        required
+                    >
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        required
+                    >
+
+                    <p class="pt-3 d-flex w-100 justify-content-end">
+                        <a href="">Forgot Password?</a>
+                    </p>
+
+                    <button type="submit" class="signin">Sign in</button>
+
+                    <button type="button" class="google">
+                        <i class="bi bi-google"></i> Sign in with google
+                    </button>
+                </form>
+
+                <p><a href="{{ route('register') }}">Dont have an Account? Sign up</a></p>
             </div>
         </section>
     </main>

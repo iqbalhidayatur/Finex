@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SavingGoal;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class DashboardController extends Controller
 {
@@ -12,12 +13,18 @@ class DashboardController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->get(rtrim(config('services.backend.url'), '/') . '/transactions');
 
             $response->throw();
 
             return collect($response->json());
         } catch (\Throwable $e) {
+            Log::error('Gagal mengambil transaksi dashboard', [
+                'message' => $e->getMessage(),
+                'user_id' => session('api_user.id'),
+            ]);
+
             return collect();
         }
     }
@@ -27,6 +34,7 @@ class DashboardController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->get(rtrim(config('services.backend.url'), '/') . '/wallets');
 
             $response->throw();
@@ -46,11 +54,11 @@ class DashboardController extends Controller
             return (float) ($wallet['balance'] ?? 0);
         });
 
-        $activities = $transactions
-            ->sortByDesc('date')
-            ->take(5);
+        $activities = $transactions->take(5);
 
-        $savingGoals = SavingGoal::latest()->get();
+        $savingGoals = SavingGoal::where('user_id', session('api_user.id'))
+            ->latest()
+            ->get();
 
         return view('dashboard', compact(
             'activities',

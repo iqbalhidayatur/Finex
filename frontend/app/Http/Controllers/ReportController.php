@@ -16,6 +16,7 @@ class ReportController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->get(rtrim(config('services.backend.url'), '/') . '/transactions');
 
             $response->throw();
@@ -93,6 +94,7 @@ class ReportController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->put(
                     rtrim(config('services.backend.url'), '/') . '/transactions/' . $id,
                     $validated
@@ -113,6 +115,7 @@ class ReportController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->delete(
                     rtrim(config('services.backend.url'), '/') . '/transactions/' . $id
                 );
@@ -133,6 +136,7 @@ class ReportController extends Controller
         try {
             $response = Http::timeout(10)
                 ->acceptJson()
+                ->withToken(session('api_token'))
                 ->get(rtrim(config('services.backend.url'), '/') . '/transactions');
 
             $response->throw();
