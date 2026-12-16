@@ -13,6 +13,9 @@ return [
     | a conventional file to locate the various service credentials.
     |
     */
+    'backend' => [
+        'url' => env('BACKEND_API_URL', 'http://127.0.0.1:8001/api'),
+    ],
 
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),

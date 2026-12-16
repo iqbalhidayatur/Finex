@@ -32,21 +32,32 @@
 
                     <div class="d-flex justify-content-between align-items-center p-3 gap-3">
                         <div class="d-flex justify-content-start align-items-center w-100 gap-3">
-                            <input type="text" class="d-flex w-100"></input>
+                            <input
+                                type="search"
+                                id="reportSearch"
+                                class="d-flex w-100"
+                                placeholder="Search transactions..."
+                                autocomplete="off"
+                            >
                         </div>
+
                         <div class="d-flex gap-3">
-                            <i class="icon-report icon bi bi-search"></i>
-                            
                             <button
                                 type="button"
-                                class="icon-report filter-button"
-                                data-bs-toggle="modal"
-                                data-bs-target="#filterModal"
+                                class="icon-report search-button"
+                                id="reportSearchButton"
+                                title="Search"
                             >
-                                <i class="icon bi bi-filter"></i>
+                                <i class="icon bi bi-search"></i>
                             </button>
                             
-                            <div class="icon-report"><i class="icon bi bi-cloud-download"></i></div>
+                            <a
+                                href="{{ route('report.export', request()->query()) }}"
+                                class="icon-report export-button"
+                                title="Export Excel"
+                            >
+                                <i class="icon bi bi-file-earmark-excel"></i>
+                            </a>
                         </div>
                     </div>
 
@@ -75,7 +86,11 @@
                     {{-- table --}}
 
                     <div class="d-flex p-3">
-                        
+                        @if (!empty($apiError))
+                            <div class="alert alert-danger">
+                                {{ $apiError }}
+                            </div>
+                        @endif
                         <div class="transaction-table">
                             <h2>Recent Transactions</h2>
 
@@ -116,20 +131,40 @@
                                                     {{ $transaction['type'] === 'income' ? '+' : '-' }}Rp{{ number_format($transaction['amount'], 0, ',', '.') }}
                                                 </td>
                                                 <td>
-                                                    <button
-                                                        type="button"
-                                                        class="btn btn-sm btn-outline-primary"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#editTransactionModal"
-                                                        data-id="{{ $transaction['id'] }}"
-                                                        data-date="{{ $transaction['date'] }}"
-                                                        data-description="{{ $transaction['description'] }}"
-                                                        data-category="{{ $transaction['category'] }}"
-                                                        data-type="{{ $transaction['type'] }}"
-                                                        data-amount="{{ $transaction['amount'] }}"
-                                                    >
-                                                        <i class="bi bi-pencil-square"></i> Edit
-                                                    </button>
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            class="btn-action btn-edit"
+                                                            title="Edit"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#editTransactionModal"
+                                                            data-id="{{ $transaction['id'] }}"
+                                                            data-date="{{ $transaction['date'] }}"
+                                                            data-description="{{ $transaction['description'] }}"
+                                                            data-category="{{ $transaction['category'] }}"
+                                                            data-type="{{ $transaction['type'] }}"
+                                                            data-amount="{{ $transaction['amount'] }}"
+                                                        >
+                                                            <i class="bi bi-pencil-square"></i>
+                                                        </button>
+
+                                                        <form
+                                                            action="{{ url('/report/' . $transaction['id']) }}"
+                                                            method="POST"
+                                                            onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')"
+                                                        >
+                                                            @csrf
+                                                            @method('DELETE')
+
+                                                            <button
+                                                                type="submit"
+                                                                class="btn-action btn-delete"
+                                                                title="Hapus"
+                                                            >
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         @empty

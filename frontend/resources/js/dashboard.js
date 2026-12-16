@@ -8,7 +8,7 @@ if (chartCanvas && rangeSelect) {
 
     const latestDate = transactions.reduce((latest, transaction) => {
         return transaction.date > latest ? transaction.date : latest;
-    }, "0000-00-00");
+    }, "");
 
     function getLocalDate(dateString) {
         const [year, month, day] = dateString.split("-").map(Number);
@@ -17,7 +17,9 @@ if (chartCanvas && rangeSelect) {
 
     function renderChart() {
         const range = rangeSelect.value;
-        const referenceDate = getLocalDate(latestDate);
+        const referenceDate = latestDate
+            ? getLocalDate(latestDate)
+            : new Date();
         let startDate = null;
 
         if (range === "7" || range === "30") {

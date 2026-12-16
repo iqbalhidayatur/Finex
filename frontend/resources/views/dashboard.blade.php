@@ -57,8 +57,12 @@
                             <h2>Balances</h2>
                             <p>Check your overall balances here</p>
                             <div class="value d-flex w-100 flex-row justify-content-between align-items-center">
-                                <h1>2.000.000.000</h1>
-                                <a href=""><i class="bi bi-eye-fill"></i></a>
+                                <h1>
+                                    {{ number_format($totalBalance, 0, ',', '.') }}
+                                </h1>
+                                <a href="">
+                                    <i class="bi bi-eye-fill"></i>
+                                </a>
                             </div>
                         </div>
 
@@ -202,29 +206,45 @@
                         </div>
                     </div>
 
-                    <div class="wallet">
-                        <div class="card wallet-card">
-                            <h2>Wallet 1</h2>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
-                            <h1>2.000.000</h1>
+                    <div class="wallet-section">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="wallet-section-title">My Wallets</h2>
+                            <a href="/management" class="wallet-view-all">
+                                View All <i class="bi bi-arrow-right"></i>
+                            </a>
                         </div>
 
-                        <div class="card wallet-card">
-                            <h2>Wallet 1</h2>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
-                            <h1>2.000.000</h1>
-                        </div>
+                        <div class="wallet">
+                            @forelse ($wallets as $wallet)
+                                <div class="card wallet-card">
+                                    <div class="wallet-card-header">
+                                        <div class="wallet-icon">
+                                            <i class="bi bi-wallet2"></i>
+                                        </div>
 
-                        <div class="card wallet-card">
-                            <h2>Wallet 1</h2>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
-                            <h1>2.000.000</h1>
-                        </div>
+                                        <span class="wallet-category">
+                                            {{ $wallet['category'] }}
+                                        </span>
+                                    </div>
 
-                        <div class="card wallet-card">
-                            <h2>Wallet 1</h2>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit.</p>
-                            <h1>2.000.000</h1>
+                                    <div class="wallet-card-info">
+                                        <h3>{{ $wallet['name'] }}</h3>
+
+                                        <p>
+                                            {{ $wallet['description'] ?: 'My Wallet' }}
+                                        </p>
+                                    </div>
+
+                                    <div class="wallet-balance">
+                                        <small>Current Balance</small>
+                                        <h2>
+                                            Rp{{ number_format($wallet['balance'], 0, ',', '.') }}
+                                        </h2>
+                                    </div>
+                                </div>
+                            @empty
+                                <p>Belum ada wallet.</p>
+                            @endforelse
                         </div>
                     </div>
 
@@ -510,19 +530,14 @@
                                 >
 
                                 <label for="incomeWallet">Wallet</label>
-                                <select
-                                    class="form-select"
-                                    id="incomeWallet"
-                                    name="wallet"
-                                    required
-                                >
-                                    <option value="" selected disabled>
-                                        Select Wallet
-                                    </option>
-                                    <option value="wallet1">Wallet 1</option>
-                                    <option value="wallet2">Wallet 2</option>
-                                    <option value="wallet3">Wallet 3</option>
-                                    <option value="wallet4">Wallet 4</option>
+                                <select class="form-select" id="incomeWallet" name="wallet" required>
+                                    <option value="" selected disabled>Select Wallet</option>
+
+                                    @foreach ($wallets as $wallet)
+                                        <option value="{{ $wallet['id'] }}">
+                                            {{ $wallet['name'] }}
+                                        </option>
+                                    @endforeach
                                 </select>
                             </div>
                         </div>
@@ -611,19 +626,14 @@
                                 </select>
 
                                 <label for="outcomeWallet">Wallet</label>
-                                <select
-                                    class="form-select"
-                                    id="outcomeWallet"
-                                    name="wallet"
-                                    required
-                                >
-                                    <option value="" selected disabled>
-                                        Select Wallet
-                                    </option>
-                                    <option value="wallet1">Wallet 1</option>
-                                    <option value="wallet2">Wallet 2</option>
-                                    <option value="wallet3">Wallet 3</option>
-                                    <option value="wallet4">Wallet 4</option>
+                                <select class="form-select" id="outcomeWallet" name="wallet" required>
+                                    <option value="" selected disabled>Select Wallet</option>
+
+                                    @foreach ($wallets as $wallet)
+                                        <option value="{{ $wallet['id'] }}">
+                                            {{ $wallet['name'] }}
+                                        </option>
+                                    @endforeach
                                 </select>
                             </div>
                         </div>

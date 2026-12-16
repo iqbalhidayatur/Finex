@@ -2,59 +2,76 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Http;
 use App\Support\DummyTransactions;
+use App\Exports\TransactionsExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
 
+
     public function index()
     {
-        $transactions = collect(
-            session(
-                'report_transactions',
-                \App\Support\DummyTransactions::all()
-            )
-        );
+        try {
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->get(rtrim(config('services.backend.url'), '/') . '/transactions');
 
-        $transactions = $transactions->when(
-            request('type'),
-            fn($items, $type) => $items->where('type', $type)
-        );
+            $response->throw();
 
-        $transactions = $transactions->when(
-            request('start_date'),
-            fn($items, $date) => $items->where('date', '>=', $date)
-        );
+            $transactions = collect($response->json());
+            $apiError = null;
+        } catch (\Throwable $e) {
+            $transactions = collect();
+            $apiError = 'Gagal mengambil data transaksi dari backend.';
+        }
 
-        $transactions = $transactions->when(
-            request('end_date'),
-            fn($items, $date) => $items->where('date', '<=', $date)
-        );
+        // Filter berdasarkan jenis transaksi
+        if (request()->filled('type')) {
+            $transactions = $transactions->where('type', request('type'));
+        }
 
-        $transactions = $transactions->when(
-            request('min_amount') !== null
-                && request('min_amount') !== '',
-            fn($items) => $items->where(
+        // Filter berdasarkan tanggal
+        if (request()->filled('start_date')) {
+            $transactions = $transactions->where(
+                'date',
+                '>=',
+                request('start_date')
+            );
+        }
+
+        if (request()->filled('end_date')) {
+            $transactions = $transactions->where(
+                'date',
+                '<=',
+                request('end_date')
+            );
+        }
+
+        // Filter berdasarkan nominal
+        if (request()->filled('min_amount')) {
+            $transactions = $transactions->where(
                 'amount',
                 '>=',
                 (float) request('min_amount')
-            )
-        );
+            );
+        }
 
-        $transactions = $transactions->when(
-            request('max_amount') !== null
-                && request('max_amount') !== '',
-            fn($items) => $items->where(
+        if (request()->filled('max_amount')) {
+            $transactions = $transactions->where(
                 'amount',
                 '<=',
                 (float) request('max_amount')
-            )
-        );
+            );
+        }
 
         return view('report', [
             'transactions' => $transactions->values()->all(),
+            'apiError' => $apiError,
         ]);
     }
+
 
 
     public function update(\Illuminate\Http\Request $request, $id)
@@ -67,36 +84,101 @@ class ReportController extends Controller
             'amount' => 'required|numeric|min:0',
         ]);
 
-        $transactions = session(
-            'report_transactions',
-            \App\Support\DummyTransactions::all()
-        );
+        try {
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->put(
+                    rtrim(config('services.backend.url'), '/') . '/transactions/' . $id,
+                    $validated
+                );
 
-        $found = false;
+            $response->throw();
 
-        foreach ($transactions as &$transaction) {
-            if ((string) $transaction['id'] === (string) $id) {
-                $transaction['date'] = $validated['date'];
-                $transaction['description'] = $validated['description'];
-                $transaction['category'] = $validated['category'];
-                $transaction['type'] = $validated['type'];
-                $transaction['amount'] = $validated['amount'];
-
-                $found = true;
-                break;
-            }
-        }
-
-        unset($transaction);
-
-        if (!$found) {
             return redirect('/report')
-                ->with('error', 'Transaksi tidak ditemukan.');
+                ->with('success', 'Transaksi berhasil diperbarui.');
+        } catch (\Throwable $e) {
+            return redirect('/report')
+                ->with('error', 'Gagal memperbarui transaksi.');
         }
+    }
 
-        session(['report_transactions' => $transactions]);
+    public function destroy($id)
+    {
+        try {
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->delete(
+                    rtrim(config('services.backend.url'), '/') . '/transactions/' . $id
+                );
 
-        return redirect('/report')
-            ->with('success', 'Transaksi berhasil diperbarui.');
+            $response->throw();
+
+            return redirect('/report')
+                ->with('success', 'Transaksi berhasil dihapus.');
+        } catch (\Throwable $e) {
+            return redirect('/report')
+                ->with('error', 'Gagal menghapus transaksi.');
+        }
+    }
+
+
+    public function export()
+    {
+        try {
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->get(rtrim(config('services.backend.url'), '/') . '/transactions');
+
+            $response->throw();
+
+            $transactions = collect($response->json());
+
+            // Filter berdasarkan jenis transaksi
+            if (request()->filled('type')) {
+                $transactions = $transactions->where('type', request('type'));
+            }
+
+            // Filter berdasarkan tanggal
+            if (request()->filled('start_date')) {
+                $transactions = $transactions->where(
+                    'date',
+                    '>=',
+                    request('start_date')
+                );
+            }
+
+            if (request()->filled('end_date')) {
+                $transactions = $transactions->where(
+                    'date',
+                    '<=',
+                    request('end_date')
+                );
+            }
+
+            // Filter berdasarkan nominal
+            if (request()->filled('min_amount')) {
+                $transactions = $transactions->where(
+                    'amount',
+                    '>=',
+                    (float) request('min_amount')
+                );
+            }
+
+            if (request()->filled('max_amount')) {
+                $transactions = $transactions->where(
+                    'amount',
+                    '<=',
+                    (float) request('max_amount')
+                );
+            }
+
+            return Excel::download(
+                new TransactionsExport($transactions->values()),
+                'Finex-Report-' . now()->format('Y-m-d') . '.xlsx'
+            );
+        } catch (\Throwable $e) {
+            return redirect('/report')
+                ->with('error', 'Gagal mengekspor data transaksi.');
+        }
     }
 }

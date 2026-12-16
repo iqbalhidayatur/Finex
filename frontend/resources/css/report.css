@@ -217,3 +217,77 @@ input {
         padding: 8px 20px 20px;
     }
 }
+
+/* Action Buttons */
+
+.btn-action {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-edit {
+    color: #2563eb;
+    background-color: #eff6ff;
+}
+
+.btn-edit:hover {
+    background-color: #dbeafe;
+}
+
+.btn-delete {
+    color: #dc2626;
+    background-color: #fef2f2;
+}
+
+.btn-delete:hover {
+    background-color: #fee2e2;
+}
+
+.btn-action form {
+    margin: 0;
+}
+
+/* Search */
+
+.search-button {
+    border: none;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: 0.2s ease;
+}
+
+.search-button:hover {
+    background-color: var(--bg-secondary);
+}
+
+#reportSearch {
+    padding: 0 20px;
+    outline: none;
+    font-size: 14px;
+}
+
+#reportSearch:focus {
+    box-shadow: 0 0 0 2px rgba(77, 143, 79, 0.2);
+}
+
+/* Export Button */
+
+.export-button {
+    color: #16834a;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.export-button:hover {
+    color: #16834a;
+    background-color: #e6f7ed;
+}

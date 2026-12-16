@@ -9,14 +9,14 @@ class Wallet extends Model
     protected $fillable = [
         'name',
         'description',
-        'budget',
+        'limit',
         'category',
     ];
 
     protected function casts(): array
     {
         return [
-            'budget' => 'decimal:2',
+            'limit' => 'decimal:2',
         ];
     }
 }

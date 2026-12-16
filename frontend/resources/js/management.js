@@ -35,8 +35,8 @@ if (walletModal) {
             document.getElementById("walletDescription").value =
                 button.dataset.description || "";
 
-            document.getElementById("walletBudget").value =
-                button.dataset.budget || "0";
+            document.getElementById("walletLimit").value =
+                button.dataset.limit || "";
 
             document.getElementById("walletCategory").value =
                 button.dataset.category || "Monthly Expenses";

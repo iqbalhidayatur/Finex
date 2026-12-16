@@ -66,8 +66,8 @@
                     </form>
 
                     <div class="type-container d-flex flex-row gap-2 justify-content-start align-items-center flex-wrap">
-                        <a href="{{ route('wallets.index') }}"
-                        class="wallet-type text-decoration-none">
+                        <a href="{{ route('wallets.index', ['category' => 'All']) }}"
+                            class="wallet-type text-decoration-none">
                             All
                         </a>
 
@@ -107,26 +107,25 @@
                                                         type="button"
                                                         data-bs-toggle="modal"
                                                         data-bs-target="#walletModal"
-                                                        data-id="{{ $wallet->id }}"
-                                                        data-name="{{ $wallet->name }}"
-                                                        data-description="{{ $wallet->description }}"
-                                                        data-budget="{{ $wallet->budget }}"
-                                                        data-category="{{ $wallet->category }}"
-                                                        data-update-url="{{ route('wallets.update', $wallet) }}">
+                                                        data-id="{{ $wallet['id'] }}"
+                                                        data-name="{{ $wallet['name'] }}"
+                                                        data-description="{{ $wallet['description'] }}"
+                                                        data-limit="{{ $wallet['limit'] ?? '' }}"
+                                                        data-category="{{ $wallet['category'] }}"
+                                                        data-update-url="{{ route('wallets.update', $wallet['id']) }}">
                                                     <i class="bi bi-pencil me-2"></i>
                                                     Edit Wallet
                                                 </button>
                                             </li>
 
                                             <li>
-                                                <form action="{{ route('wallets.destroy', $wallet) }}"
+                                                <form action="{{ route('wallets.destroy', $wallet['id']) }}"
                                                     method="POST"
                                                     onsubmit="return confirm('Yakin ingin menghapus wallet ini?')">
                                                     @csrf
                                                     @method('DELETE')
 
-                                                    <button class="dropdown-item text-danger"
-                                                            type="submit">
+                                                    <button class="dropdown-item text-danger" type="submit">
                                                         <i class="bi bi-trash me-2"></i>
                                                         Hapus Wallet
                                                     </button>
@@ -136,20 +135,71 @@
                                     </div>
                                 </div>
 
-                                <h3 title="{{ $wallet->name }}">{{ $wallet->name }}</h3>
+                                <h3 title="{{ $wallet['name'] }}">
+                                    {{ $wallet['name'] }}
+                                </h3>
 
                                 <p class="description">
-                                    {{ $wallet->description ?: 'Tidak ada deskripsi.' }}
+                                    {{ $wallet['description'] ?: 'Tidak ada deskripsi.' }}
                                 </p>
 
                                 <div class="wallet-balance">
-                                    <span>Total Budget</span>
-                                    <h2>Rp{{ number_format($wallet->budget, 0, ',', '.') }}</h2>
+                                    <span>Saldo Wallet</span>
+                                    <h2>
+                                        Rp{{ number_format($wallet['balance'], 0, ',', '.') }}
+                                    </h2>
                                 </div>
+
+                                <div class="wallet-stat">
+                                    <div>
+                                        <span>Total Pemasukan</span>
+                                        <strong class="text-success">
+                                            Rp{{ number_format($wallet['total_income'], 0, ',', '.') }}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Total Pengeluaran</span>
+                                        <strong class="text-danger">
+                                            Rp{{ number_format($wallet['total_outcome'], 0, ',', '.') }}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                @if ($wallet['limit'] !== null)
+                                    <div class="wallet-limit">
+                                        <div class="d-flex justify-content-between">
+                                            <span>Batas Pengeluaran</span>
+                                            <strong>
+                                                Rp{{ number_format($wallet['limit'], 0, ',', '.') }}
+                                            </strong>
+                                        </div>
+
+                                        <div class="progress mt-2">
+                                            <div
+                                                class="progress-bar"
+                                                role="progressbar"
+                                                style="width: {{ $wallet['usage_percentage'] ?? 0 }}%"
+                                                aria-valuenow="{{ $wallet['usage_percentage'] ?? 0 }}"
+                                                aria-valuemin="0"
+                                                aria-valuemax="100">
+                                            </div>
+                                        </div>
+
+                                        <small>
+                                            Sisa batas:
+                                            Rp{{ number_format($wallet['remaining_limit'], 0, ',', '.') }}
+                                        </small>
+                                    </div>
+                                @else
+                                    <div class="wallet-limit">
+                                        <span>Tanpa batas pengeluaran</span>
+                                    </div>
+                                @endif
 
                                 <div class="wallet-footer">
                                     <span>Kategori</span>
-                                    <strong>{{ $wallet->category }}</strong>
+                                    <strong>{{ $wallet['category'] }}</strong>
                                 </div>
                             </div>
                         @empty
@@ -210,12 +260,18 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="walletBudget" class="form-label">
-                                    Total Budget (Rp)
+                                <label for="walletLimit" class="form-label">
+                                    Batas Pengeluaran (Rp)
                                 </label>
-                                <input type="number" name="budget"
-                                    id="walletBudget" class="form-control"
-                                    min="0" step="0.01" required>
+
+                                <input
+                                    type="number"
+                                    name="limit"
+                                    id="walletLimit"
+                                    class="form-control"
+                                    min="0"
+                                    step="0.01"
+                                    placeholder="Kosongkan jika tanpa batas">
                             </div>
 
                             <div class="mb-3">

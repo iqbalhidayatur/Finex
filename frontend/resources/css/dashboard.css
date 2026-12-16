@@ -441,3 +441,124 @@ a {
         width: 100%;
     }
 }
+
+/* Wallet Section */
+
+.wallet-section {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.wallet-section-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.wallet-view-all {
+    font-size: 14px;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.wallet-view-all:hover {
+    opacity: 0.75;
+}
+
+.wallet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+}
+
+.wallet-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 190px;
+    height: auto;
+    padding: 20px;
+    border: 0;
+    border-radius: 20px;
+    background-color: var(--bg-card);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    line-height: 1.5;
+}
+
+.wallet-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.wallet-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: rgba(77, 143, 79, 0.12);
+    color: var(--primary);
+}
+
+.wallet-icon i {
+    font-size: 21px;
+}
+
+.wallet-category {
+    padding: 5px 12px;
+    border-radius: 20px;
+    background-color: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.wallet-card-info h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wallet-card-info p {
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wallet-balance {
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.wallet-balance small {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.wallet-balance h2 {
+    margin: 4px 0 0;
+    font-size: 21px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .wallet {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .wallet {
+        grid-template-columns: 1fr;
+    }
+}

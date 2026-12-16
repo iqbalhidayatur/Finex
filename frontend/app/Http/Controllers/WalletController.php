@@ -2,35 +2,56 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Wallet;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class WalletController extends Controller
 {
+    private function apiUrl(): string
+    {
+        return rtrim(config('services.backend.url'), '/') . '/wallets';
+    }
+
+    private function getWallets()
+    {
+        try {
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->get($this->apiUrl());
+
+            $response->throw();
+
+            return collect($response->json());
+        } catch (\Throwable $e) {
+            return collect();
+        }
+    }
+
     public function index(Request $request)
     {
-        $query = Wallet::query();
+        $allWallets = $this->getWallets();
+
+        $wallets = $allWallets;
 
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = strtolower($request->search);
 
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+            $wallets = $wallets->filter(function ($wallet) use ($search) {
+                return str_contains(strtolower($wallet['name'] ?? ''), $search)
+                    || str_contains(strtolower($wallet['description'] ?? ''), $search);
             });
         }
 
         if ($request->filled('category') && $request->category !== 'All') {
-            $query->where('category', $request->category);
+            $wallets = $wallets->where('category', $request->category);
         }
 
-        $wallets = $query->latest()->get();
-
-        $categories = Wallet::query()
-            ->select('category')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
+        $categories = $allWallets
+            ->pluck('category')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
 
         return view('management', compact('wallets', 'categories'));
     }
@@ -40,44 +61,85 @@ class WalletController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'budget' => ['required', 'numeric', 'min:0', 'max:9999999999999.99'],
+            'limit' => ['nullable', 'numeric', 'min:0', 'max:9999999999999.99'],
             'category' => ['required', 'string', 'max:100'],
         ]);
 
-        Wallet::create($validated);
+        try {
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->post($this->apiUrl(), $validated);
 
-        return redirect()
-            ->route('wallets.index')
-            ->with('success', 'Wallet berhasil ditambahkan.');
+            if ($response->failed()) {
+                return back()
+                    ->withInput()
+                    ->withErrors($response->json('errors') ?? [
+                        'wallet' => $response->json('message', 'Gagal menambahkan wallet.')
+                    ]);
+            }
+
+            return redirect()
+                ->route('wallets.index')
+                ->with('success', 'Wallet berhasil ditambahkan.');
+        } catch (\Throwable $e) {
+            return back()
+                ->withInput()
+                ->withErrors(['wallet' => 'Tidak dapat terhubung ke server backend.']);
+        }
     }
 
-    public function edit(Wallet $wallet)
-    {
-        return response()->json($wallet);
-    }
-
-    public function update(Request $request, Wallet $wallet)
+    public function update(Request $request, $id)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'budget' => ['required', 'numeric', 'min:0', 'max:9999999999999.99'],
+            'limit' => ['nullable', 'numeric', 'min:0', 'max:9999999999999.99'],
             'category' => ['required', 'string', 'max:100'],
         ]);
 
-        $wallet->update($validated);
+        try {
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->put($this->apiUrl() . '/' . $id, $validated);
 
-        return redirect()
-            ->route('wallets.index')
-            ->with('success', 'Wallet berhasil diperbarui.');
+            if ($response->failed()) {
+                return back()
+                    ->withInput()
+                    ->withErrors($response->json('errors') ?? [
+                        'wallet' => $response->json('message', 'Gagal memperbarui wallet.')
+                    ]);
+            }
+
+            return redirect()
+                ->route('wallets.index')
+                ->with('success', 'Wallet berhasil diperbarui.');
+        } catch (\Throwable $e) {
+            return back()
+                ->withInput()
+                ->withErrors(['wallet' => 'Tidak dapat terhubung ke server backend.']);
+        }
     }
 
-    public function destroy(Wallet $wallet)
+    public function destroy($id)
     {
-        $wallet->delete();
+        try {
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->delete($this->apiUrl() . '/' . $id);
 
-        return redirect()
-            ->route('wallets.index')
-            ->with('success', 'Wallet berhasil dihapus.');
+            if ($response->failed()) {
+                return back()->withErrors([
+                    'wallet' => $response->json('message', 'Gagal menghapus wallet.')
+                ]);
+            }
+
+            return redirect()
+                ->route('wallets.index')
+                ->with('success', 'Wallet berhasil dihapus.');
+        } catch (\Throwable $e) {
+            return back()->withErrors([
+                'wallet' => 'Tidak dapat terhubung ke server backend.'
+            ]);
+        }
     }
 }

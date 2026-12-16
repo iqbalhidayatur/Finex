@@ -68,3 +68,21 @@ Route::delete('/saving-goals/{savingGoal}', [SavingGoalController::class, 'destr
 
 Route::post('/saving-goals/{savingGoal}/add', [SavingGoalController::class, 'addSavings'])
     ->name('saving-goals.add');
+
+Route::put('/report/{id}', [ReportController::class, 'update']);
+Route::delete('/report/{id}', [ReportController::class, 'destroy']);
+
+Route::get('/report/export', [ReportController::class, 'export'])
+    ->name('report.export');
+
+Route::get('/management', [WalletController::class, 'index'])
+    ->name('wallets.index');
+
+Route::post('/wallets', [WalletController::class, 'store'])
+    ->name('wallets.store');
+
+Route::put('/wallets/{id}', [WalletController::class, 'update'])
+    ->name('wallets.update');
+
+Route::delete('/wallets/{id}', [WalletController::class, 'destroy'])
+    ->name('wallets.destroy');
