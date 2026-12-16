@@ -111,7 +111,7 @@
                                     <tbody>
                                         @forelse ($transactions as $transaction)
                                             <tr>
-                                                <td>{{ $transaction['id'] }}</td>
+                                                <td>{{ $loop->iteration }}</td>
 
                                                 <td>
                                                     {{ \Carbon\Carbon::parse($transaction['date'])->format('d M Y') }}

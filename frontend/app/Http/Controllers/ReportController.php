@@ -66,8 +66,14 @@ class ReportController extends Controller
             );
         }
 
+        // Urutkan transaksi dari terbaru ke terlama
+        $transactions = $transactions
+            ->sortByDesc('date')
+            ->sortByDesc('id')
+            ->values();
+
         return view('report', [
-            'transactions' => $transactions->values()->all(),
+            'transactions' => $transactions->all(),
             'apiError' => $apiError,
         ]);
     }
@@ -172,8 +178,13 @@ class ReportController extends Controller
                 );
             }
 
+            $transactions = $transactions
+                ->sortByDesc('date')
+                ->sortByDesc('id')
+                ->values();
+
             return Excel::download(
-                new TransactionsExport($transactions->values()),
+                new TransactionsExport($transactions),
                 'Finex-Report-' . now()->format('Y-m-d') . '.xlsx'
             );
         } catch (\Throwable $e) {

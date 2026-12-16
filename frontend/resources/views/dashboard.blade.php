@@ -500,7 +500,10 @@
         <div class="modal-dialog modal-dialog-centered income-modal-dialog">
             <div class="income-modal-wrapper">
 
-                <form id="incomeForm">
+                <form
+                    id="incomeForm"
+                    data-api-url="{{ rtrim(config('services.backend.url'), '/') }}/transactions"
+                >
                     <!-- Income Card -->
                     <div class="modal-content popup-container">
 
@@ -529,16 +532,27 @@
                                     required
                                 >
 
-                                <label for="incomeWallet">Wallet</label>
-                                <select class="form-select" id="incomeWallet" name="wallet" required>
-                                    <option value="" selected disabled>Select Wallet</option>
-
-                                    @foreach ($wallets as $wallet)
-                                        <option value="{{ $wallet['id'] }}">
-                                            {{ $wallet['name'] }}
-                                        </option>
-                                    @endforeach
+                                <label for="incomeCategory">Category</label>
+                                <select class="form-select" id="incomeCategory" name="category" required>
+                                    <option value="" selected disabled>Select Category</option>
+                                    <option value="salary">Salary</option>
+                                    <option value="business">Business</option>
+                                    <option value="bonus">Bonus</option>
+                                    <option value="freelance">Freelance</option>
+                                    <option value="investment">Investment</option>
+                                    <option value="other">Other</option>
                                 </select>
+
+                                <label for="incomeWallet">Wallet</label>
+                                    <select class="form-select" id="incomeWallet" name="wallet_id" required>
+                                        <option value="" selected disabled>Select Wallet</option>
+
+                                        @foreach ($wallets as $wallet)
+                                            <option value="{{ $wallet['id'] }}">
+                                                {{ $wallet['name'] }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                             </div>
                         </div>
 
@@ -578,7 +592,10 @@
         <div class="modal-dialog modal-dialog-centered income-modal-dialog">
             <div class="income-modal-wrapper">
 
-                <form id="outcomeForm">
+                <form
+                    id="outcomeForm"
+                    data-api-url="{{ rtrim(config('services.backend.url'), '/') }}/transactions"
+                >
                     <!-- Outcome Card -->
                     <div class="modal-content popup-container">
 
@@ -626,7 +643,7 @@
                                 </select>
 
                                 <label for="outcomeWallet">Wallet</label>
-                                <select class="form-select" id="outcomeWallet" name="wallet" required>
+                                <select class="form-select" id="outcomeWallet" name="wallet_id" required>
                                     <option value="" selected disabled>Select Wallet</option>
 
                                     @foreach ($wallets as $wallet)

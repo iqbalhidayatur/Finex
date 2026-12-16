@@ -219,3 +219,76 @@ if (addSavingsModal) {
         amountInput.value = "";
     });
 }
+
+
+// Add Income & Outcome
+async function submitTransaction(form) {
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
+    const formData = new FormData(form);
+
+    const payload = {
+        wallet_id: Number(formData.get("wallet_id")),
+        amount: Number(formData.get("amount")),
+        description: formData.get("description")?.trim(),
+        category: formData.get("category"),
+        type: form.id === "incomeForm" ? "income" : "outcome",
+    };
+
+    const originalText = submitButton.innerHTML;
+
+    try {
+        submitButton.disabled = true;
+        submitButton.textContent = "Menyimpan...";
+
+        console.log("DATA TRANSAKSI:", payload);
+
+        const response = await fetch(form.dataset.apiUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+            },
+            body: JSON.stringify(payload),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            const errors = result.errors
+                ? Object.values(result.errors).flat().join("\n")
+                : result.message || "Gagal menyimpan transaksi.";
+
+            throw new Error(errors);
+        }
+
+        alert(result.message || "Transaksi berhasil disimpan.");
+
+        window.location.reload();
+
+    } catch (error) {
+        console.error("TRANSACTION ERROR:", error);
+        alert(error.message);
+    } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalText;
+    }
+}
+
+["incomeForm", "outcomeForm"].forEach((formId) => {
+    const form = document.getElementById(formId);
+
+    if (!form) return;
+
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    submitButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        submitTransaction(form);
+    });
+});

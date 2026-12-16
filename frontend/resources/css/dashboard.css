@@ -562,3 +562,17 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
+/* Fix Income & Outcome Modal Click */
+#incomeModal .modal-dialog,
+#incomeModal .income-modal-wrapper,
+#incomeModal form,
+#incomeModal .popup-actions,
+#incomeModal .btn-submit,
+#outcomeModal .modal-dialog,
+#outcomeModal .income-modal-wrapper,
+#outcomeModal form,
+#outcomeModal .popup-actions,
+#outcomeModal .btn-submit {
+    pointer-events: auto !important;
+}
