@@ -192,6 +192,12 @@ class ReportController extends Controller
                 'Finex-Report-' . now()->format('Y-m-d') . '.xlsx'
             );
         } catch (\Throwable $e) {
+            \Log::error('FINEX REPORT EXPORT FAILED', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
             return redirect('/report')
                 ->with('error', 'Gagal mengekspor data transaksi.');
         }

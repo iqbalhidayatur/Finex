@@ -503,7 +503,7 @@
 
                 <form
                     id="incomeForm"
-                    data-api-url="{{ rtrim(config('services.backend.url'), '/') }}/transactions"
+                    data-api-url="/api/transactions"
                 >
                     <!-- Income Card -->
                     <div class="modal-content popup-container">
@@ -594,7 +594,7 @@
 
                 <form
                     id="outcomeForm"
-                    data-api-url="{{ rtrim(config('services.backend.url'), '/') }}/transactions"
+                    data-api-url="/api/transactions"
                 >
                     <!-- Outcome Card -->
                     <div class="modal-content popup-container">

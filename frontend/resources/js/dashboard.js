@@ -1,4 +1,4 @@
-const chartCanvas = document.getElementById("transactionChart");
+﻿const chartCanvas = document.getElementById("transactionChart");
 const rangeSelect = document.getElementById("chartRange");
 
 if (chartCanvas && rangeSelect) {
@@ -160,7 +160,7 @@ async function loadOutcomeWallets() {
             throw new Error("API Token tidak ditemukan.");
         }
 
-        const response = await fetch("http://127.0.0.1:8001/api/wallets", {
+        const response = await fetch("/api/wallets", {
             method: "GET",
             headers: {
                 Accept: "application/json",
@@ -222,7 +222,7 @@ async function loadIncomeWallets() {
             );
         }
 
-        const response = await fetch("http://127.0.0.1:8001/api/wallets", {
+        const response = await fetch("/api/wallets", {
             method: "GET",
             headers: {
                 Accept: "application/json",
@@ -433,7 +433,7 @@ async function scanOcrFile(file, onSuccess) {
     formData.append("file", file);
 
     try {
-        const response = await fetch("http://127.0.0.1:8001/api/ocr/scan", {
+        const response = await fetch("/api/ocr/scan", {
             method: "POST",
             headers: {
                 Accept: "application/json",
@@ -709,3 +709,4 @@ function fillOutcomeFormFromOCR(text) {
         submitTransaction(form);
     });
 });
+

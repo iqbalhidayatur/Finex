@@ -77,4 +77,25 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     searchButton?.addEventListener("click", searchTransactions);
+
+    // Debug Report Form
+    const editForm = document.getElementById("editTransactionForm");
+
+    if (editForm) {
+        editForm.addEventListener("submit", () => {
+            console.group("[FINEX REPORT] Edit Transaction");
+            console.log("URL:", editForm.action);
+            console.log("Method:", "PUT");
+            console.log("Payload:", Object.fromEntries(new FormData(editForm)));
+            console.groupEnd();
+        });
+
+        editForm.addEventListener("invalid", (event) => {
+            console.error("[FINEX REPORT] Invalid Input:", {
+                field: event.target.name,
+                value: event.target.value,
+                message: event.target.validationMessage,
+            });
+        }, true);
+    }
 });
