@@ -8,9 +8,15 @@ use Illuminate\Http\Request;
 
 class WalletController extends Controller
 {
+    private function ownedWallet(Wallet $wallet): Wallet
+    {
+        return Wallet::where('user_id', auth()->id())
+            ->findOrFail($wallet->id);
+    }
+
     public function index(): JsonResponse
     {
-        $wallets = Wallet::query()
+        $wallets = Wallet::where('user_id', auth()->id())
             ->withSum([
                 'transactions as total_income' => fn($query) =>
                 $query->where('type', 'income'),
@@ -28,14 +34,6 @@ class WalletController extends Controller
                     ? (float) $wallet->limit
                     : null;
 
-                $remainingLimit = $limit !== null
-                    ? max($limit - $outcome, 0)
-                    : null;
-
-                $usagePercentage = $limit !== null && $limit > 0
-                    ? min(($outcome / $limit) * 100, 100)
-                    : null;
-
                 return [
                     'id' => $wallet->id,
                     'name' => $wallet->name,
@@ -45,8 +43,12 @@ class WalletController extends Controller
                     'total_income' => $income,
                     'total_outcome' => $outcome,
                     'balance' => $income - $outcome,
-                    'remaining_limit' => $remainingLimit,
-                    'usage_percentage' => $usagePercentage,
+                    'remaining_limit' => $limit !== null
+                        ? max($limit - $outcome, 0)
+                        : null,
+                    'usage_percentage' => $limit !== null && $limit > 0
+                        ? min(($outcome / $limit) * 100, 100)
+                        : null,
                 ];
             });
 
@@ -62,7 +64,10 @@ class WalletController extends Controller
             'limit' => ['nullable', 'numeric', 'min:0'],
         ]);
 
-        $wallet = Wallet::create($validated);
+        $wallet = Wallet::create([
+            ...$validated,
+            'user_id' => auth()->id(),
+        ]);
 
         return response()->json([
             'message' => 'Wallet berhasil ditambahkan.',
@@ -72,6 +77,8 @@ class WalletController extends Controller
 
     public function update(Request $request, Wallet $wallet): JsonResponse
     {
+        $wallet = $this->ownedWallet($wallet);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
@@ -89,6 +96,8 @@ class WalletController extends Controller
 
     public function destroy(Wallet $wallet): JsonResponse
     {
+        $wallet = $this->ownedWallet($wallet);
+
         if ($wallet->transactions()->exists()) {
             return response()->json([
                 'message' => 'Wallet tidak bisa dihapus karena masih memiliki transaksi.',
