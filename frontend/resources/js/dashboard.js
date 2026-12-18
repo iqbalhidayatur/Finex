@@ -145,24 +145,40 @@ if (chartCanvas && rangeSelect) {
     renderChart();
 }
 
-async function loadIncomeWallets() {
-    const select = document.getElementById("incomeWallet");
+
+async function loadOutcomeWallets() {
+    const select = document.getElementById("outcomeWallet");
 
     if (!select) return;
 
     try {
-        const response = await fetch(
-            "http://127.0.0.1:8001/api/wallets"
-        );
+        const apiToken = document
+            .querySelector('meta[name="api-token"]')
+            ?.getAttribute("content");
 
-        if (!response.ok) {
-            throw new Error("Gagal mengambil data wallet");
+        if (!apiToken) {
+            throw new Error("API Token tidak ditemukan.");
         }
 
+        const response = await fetch("http://127.0.0.1:8001/api/wallets", {
+            method: "GET",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${apiToken}`,
+            },
+        });
+
         const result = await response.json();
-        const wallets = Array.isArray(result)
-            ? result
-            : result.data;
+
+        if (!response.ok) {
+            throw new Error(result.message || "Gagal mengambil data wallet.");
+        }
+
+        const wallets = Array.isArray(result) ? result : result.data;
+
+        if (!Array.isArray(wallets)) {
+            throw new Error("Format data wallet tidak valid.");
+        }
 
         select.innerHTML = `
             <option value="" selected disabled>
@@ -170,7 +186,7 @@ async function loadIncomeWallets() {
             </option>
         `;
 
-        wallets.forEach(wallet => {
+        wallets.forEach((wallet) => {
             const option = document.createElement("option");
 
             option.value = wallet.id;
@@ -178,7 +194,68 @@ async function loadIncomeWallets() {
 
             select.appendChild(option);
         });
+    } catch (error) {
+        console.error("Outcome Wallet Error:", error);
 
+        select.innerHTML = `
+            <option value="" selected disabled>
+                Gagal memuat Wallet
+            </option>
+        `;
+    }
+}
+
+
+async function loadIncomeWallets() {
+    const select = document.getElementById("incomeWallet");
+
+    if (!select) return;
+
+    try {
+        const apiToken = document
+            .querySelector('meta[name="api-token"]')
+            ?.getAttribute("content");
+
+        if (!apiToken) {
+            throw new Error(
+                "API Token tidak ditemukan. Silakan login kembali.",
+            );
+        }
+
+        const response = await fetch("http://127.0.0.1:8001/api/wallets", {
+            method: "GET",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${apiToken}`,
+            },
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Gagal mengambil data wallet.");
+        }
+
+        const wallets = Array.isArray(result) ? result : result.data;
+
+        if (!Array.isArray(wallets)) {
+            throw new Error("Format data wallet tidak valid.");
+        }
+
+        select.innerHTML = `
+            <option value="" selected disabled>
+                Select Wallet
+            </option>
+        `;
+
+        wallets.forEach((wallet) => {
+            const option = document.createElement("option");
+
+            option.value = wallet.id;
+            option.textContent = wallet.name;
+
+            select.appendChild(option);
+        });
     } catch (error) {
         console.error("Wallet Error:", error);
 
@@ -189,6 +266,7 @@ async function loadIncomeWallets() {
         `;
     }
 }
+
 
 loadIncomeWallets();
 const savingGoalModal = document.getElementById("savingGoalModal");
@@ -328,6 +406,295 @@ async function submitTransaction(form) {
         submitButton.disabled = false;
         submitButton.innerHTML = originalText;
     }
+}
+
+//ocr
+
+async function scanOcrFile(file, onSuccess) {
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+        alert("Gunakan file JPG, PNG, atau WEBP.");
+        return;
+    }
+
+    const apiToken = document
+        .querySelector('meta[name="api-token"]')
+        ?.getAttribute("content");
+
+    if (!apiToken) {
+        alert("API Token tidak ditemukan. Silakan login kembali.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+        const response = await fetch("http://127.0.0.1:8001/api/ocr/scan", {
+            method: "POST",
+            headers: {
+                Accept: "application/json",
+                Authorization: `Bearer ${apiToken}`,
+            },
+            body: formData,
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "OCR gagal membaca dokumen.");
+        }
+
+        onSuccess(result.text);
+    } catch (error) {
+        console.error("OCR Error:", error);
+        alert(error.message);
+    }
+}
+
+
+// INCOME OCR
+const incomeFile = document.getElementById("incomeFile");
+
+if (incomeFile) {
+    incomeFile.addEventListener("change", function () {
+        scanOcrFile(this.files[0], function (text) {
+            fillIncomeFormFromOCR(text);
+        });
+    });
+}
+
+// OUTCOME OCR
+const outcomeFile = document.getElementById("outcomeFile");
+
+if (outcomeFile) {
+    outcomeFile.addEventListener("change", function () {
+        scanOcrFile(this.files[0], async function (text) {
+            await loadOutcomeWallets();
+            fillOutcomeFormFromOCR(text);
+        });
+    });
+}
+
+//sesuaikan field income
+function fillIncomeFormFromOCR(text) {
+    const amountInput = document.getElementById("amount");
+    const descriptionInput = document.getElementById("description");
+    const walletSelect = document.getElementById("incomeWallet");
+
+    if (!amountInput || !descriptionInput || !walletSelect) {
+        console.error("Field Income tidak ditemukan.");
+        return;
+    }
+
+    console.log("OCR Text:", text);
+
+    // Ambil nominal
+    const amountMatch = text.match(/\b\d[\d.,]*/);
+
+    if (amountMatch) {
+        const amount = Number(
+            amountMatch[0].replace(/[.,]/g, "")
+        );
+
+        if (Number.isFinite(amount) && amount > 0) {
+            amountInput.value = amount;
+        }
+    }
+
+    // Cocokkan wallet dari database
+    const normalizedText = text.toLowerCase();
+
+    let matchedWallet = null;
+
+    for (const option of walletSelect.options) {
+        if (!option.value) continue;
+
+        const walletName = option.textContent.trim().toLowerCase();
+
+        if (normalizedText.includes(walletName)) {
+            matchedWallet = option;
+            break;
+        }
+    }
+
+    if (matchedWallet) {
+        walletSelect.value = matchedWallet.value;
+    }
+
+    // Isi deskripsi
+    let description = normalizedText;
+
+    if (amountMatch) {
+        description = description.replace(
+            amountMatch[0],
+            ""
+        );
+    }
+
+    if (matchedWallet) {
+        description = description.replace(
+            matchedWallet.textContent.trim().toLowerCase(),
+            ""
+        );
+    }
+
+    description = description
+        .replace(/\b(tambah|pemasukan|income|ke|wallet|rp|idr)\b/gi, "")
+        .replace(/[^a-zA-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    descriptionInput.value = description || "Pemasukan via OCR";
+
+    console.log("Amount:", amountInput.value);
+    console.log("Wallet:", walletSelect.value);
+    console.log("Description:", descriptionInput.value);
+}
+
+//field outocme
+function fillOutcomeFormFromOCR(text) {
+    const amountInput = document.getElementById("outcomeAmount");
+    const descriptionInput = document.getElementById("outcomeDescription");
+    const categorySelect = document.getElementById("outcomeCategory");
+    const walletSelect = document.getElementById("outcomeWallet");
+
+    if (!amountInput || !descriptionInput || !categorySelect || !walletSelect) {
+        console.error("Field Outcome tidak ditemukan.");
+        return;
+    }
+
+    const normalizedText = text.toLowerCase();
+
+    console.log("Outcome OCR Text:", text);
+
+    // Ambil nominal pertama
+    const amountMatch = text.match(/\b\d[\d.,]*/);
+
+    if (amountMatch) {
+        const amount = Number(amountMatch[0].replace(/[.,]/g, ""));
+
+        if (Number.isFinite(amount) && amount > 0) {
+            amountInput.value = amount;
+        }
+    }
+
+    // Cocokkan wallet dari database
+    let matchedWallet = null;
+
+    for (const option of walletSelect.options) {
+        if (!option.value) continue;
+
+        const walletName = option.textContent.trim().toLowerCase();
+
+        if (normalizedText.includes(walletName)) {
+            matchedWallet = option;
+            break;
+        }
+    }
+
+    if (matchedWallet) {
+        walletSelect.value = matchedWallet.value;
+    }
+
+    // Deteksi kategori berdasarkan kata kunci
+    const categoryKeywords = {
+        food: [
+            "makanan",
+            "food",
+            "restaurant",
+            "restoran",
+            "cafe",
+            "coffee",
+            "kopi",
+            "minuman",
+            "warung",
+            "bakso",
+            "nasi",
+            "ayam",
+        ],
+        transport: [
+            "transport",
+            "transportation",
+            "bensin",
+            "pertalite",
+            "pertamax",
+            "parkir",
+            "tol",
+            "grab",
+            "gojek",
+            "taxi",
+            "bus",
+        ],
+        shopping: [
+            "shopping",
+            "belanja",
+            "supermarket",
+            "mall",
+            "market",
+            "tokopedia",
+            "shopee",
+        ],
+        bills: [
+            "listrik",
+            "air",
+            "internet",
+            "wifi",
+            "pulsa",
+            "tagihan",
+            "bill",
+            "pln",
+        ],
+        entertainment: [
+            "bioskop",
+            "cinema",
+            "game",
+            "entertainment",
+            "movie",
+            "hiburan",
+        ],
+    };
+
+    let matchedCategory = "other";
+
+    for (const [category, keywords] of Object.entries(categoryKeywords)) {
+        if (keywords.some((keyword) => normalizedText.includes(keyword))) {
+            matchedCategory = category;
+            break;
+        }
+    }
+
+    categorySelect.value = matchedCategory;
+
+    // Buat deskripsi dari teks OCR
+    let description = normalizedText;
+
+    if (amountMatch) {
+        description = description.replace(amountMatch[0], "");
+    }
+
+    if (matchedWallet) {
+        description = description.replace(
+            matchedWallet.textContent.trim().toLowerCase(),
+            "",
+        );
+    }
+
+    description = description
+        .replace(/\b(rp|idr|wallet|total)\b/gi, "")
+        .replace(/[^a-zA-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    descriptionInput.value = description || "Pengeluaran via OCR";
+
+    console.log("Outcome Amount:", amountInput.value);
+    console.log("Outcome Category:", categorySelect.value);
+    console.log("Outcome Wallet:", walletSelect.value);
+    console.log("Outcome Description:", descriptionInput.value);
 }
 
 ["incomeForm", "outcomeForm"].forEach((formId) => {

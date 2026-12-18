@@ -18,7 +18,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-DQkwlBTU.css",
+    "file": "assets/app-C1FM6Qp2.css",
     "name": "app",
     "names": [
       "app.css"
@@ -36,7 +36,7 @@
     "isEntry": true
   },
   "resources/css/dashboard.css": {
-    "file": "assets/dashboard-Dm2jNMyy.css",
+    "file": "assets/dashboard-BbJxqIBN.css",
     "name": "dashboard",
     "names": [
       "dashboard.css"
@@ -45,7 +45,7 @@
     "isEntry": true
   },
   "resources/css/global.css": {
-    "file": "assets/global-Cc6qWAfz.css",
+    "file": "assets/global-CC_VZjyp.css",
     "name": "global",
     "names": [
       "global.css"
@@ -54,7 +54,7 @@
     "isEntry": true
   },
   "resources/css/management.css": {
-    "file": "assets/management-CSSiw5Su.css",
+    "file": "assets/management-DBNczelc.css",
     "name": "management",
     "names": [
       "management.css"
@@ -63,7 +63,7 @@
     "isEntry": true
   },
   "resources/css/report.css": {
-    "file": "assets/report-0zDq7vpp.css",
+    "file": "assets/report-BPWFuZOS.css",
     "name": "report",
     "names": [
       "report.css"
@@ -90,25 +90,25 @@
     "isEntry": true
   },
   "resources/js/costcalculator.js": {
-    "file": "assets/costcalculator-C866KY6j.js",
+    "file": "assets/costcalculator-MN_uezLn.js",
     "name": "costcalculator",
     "src": "resources/js/costcalculator.js",
     "isEntry": true
   },
   "resources/js/dashboard.js": {
-    "file": "assets/dashboard-Cke3ngKj.js",
+    "file": "assets/dashboard-CH8e5G7o.js",
     "name": "dashboard",
     "src": "resources/js/dashboard.js",
     "isEntry": true
   },
   "resources/js/management.js": {
-    "file": "assets/management-BCO9s0xg.js",
+    "file": "assets/management-DnLnt8s0.js",
     "name": "management",
     "src": "resources/js/management.js",
     "isEntry": true
   },
   "resources/js/report.js": {
-    "file": "assets/report-D89eBqJ0.js",
+    "file": "assets/report-D6c99TWC.js",
     "name": "report",
     "src": "resources/js/report.js",
     "isEntry": true
