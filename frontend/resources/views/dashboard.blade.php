@@ -556,7 +556,7 @@
                                     </select>
                             </div>
                         </div>
-
+      
                         <!-- Drop File -->
                         <div class="modal-body file-section">
                             <label for="incomeFile" class="drop-zone">
@@ -567,12 +567,11 @@
                                     type="file"
                                     name="file"
                                     id="incomeFile"
-                                    accept="image/*,.pdf"
+                                    accept="image/jpeg,image/png,image/webp"
                                     hidden
                                 >
                             </label>
                         </div>
-
                     </div>
 
                     <!-- Submit di luar card -->
@@ -666,7 +665,7 @@
                                     type="file"
                                     name="file"
                                     id="outcomeFile"
-                                    accept="image/*,.pdf"
+                                    accept="image/jpeg,image/png,image/webp"
                                     hidden
                                 >
                             </label>

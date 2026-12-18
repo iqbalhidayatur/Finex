@@ -276,20 +276,24 @@
 
                             <div class="mb-3">
                                 <label for="walletCategory" class="form-label">
-                                    Kategori
-                                </label>
-                                <input type="text" name="category"
-                                    id="walletCategory" class="form-control"
-                                    list="walletCategories"
-                                    maxlength="100" required>
+                                Kategori
+                            </label>
 
-                                <datalist id="walletCategories">
-                                    <option value="Monthly Expenses">
-                                    <option value="Operational">
-                                    <option value="Savings">
-                                    <option value="Emergency Fund">
-                                </datalist>
-                            </div>
+                            <select
+                                name="category"
+                                id="walletCategory"
+                                class="form-select"
+                                required>
+
+                                <option value="" selected disabled>
+                                    Pilih Kategori
+                                </option>
+                                <option value="Monthly Expenses">Monthly Expenses</option>
+                                <option value="Operational">Operational</option>
+                                <option value="Savings">Savings</option>
+                                <option value="Emergency Fund">Emergency</option>
+                                <option value="Other">Other</option>
+                            </select>
                         </div>
 
                         <div class="modal-footer">

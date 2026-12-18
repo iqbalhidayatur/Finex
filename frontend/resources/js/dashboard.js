@@ -145,7 +145,52 @@ if (chartCanvas && rangeSelect) {
     renderChart();
 }
 
+async function loadIncomeWallets() {
+    const select = document.getElementById("incomeWallet");
 
+    if (!select) return;
+
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8001/api/wallets"
+        );
+
+        if (!response.ok) {
+            throw new Error("Gagal mengambil data wallet");
+        }
+
+        const result = await response.json();
+        const wallets = Array.isArray(result)
+            ? result
+            : result.data;
+
+        select.innerHTML = `
+            <option value="" selected disabled>
+                Select Wallet
+            </option>
+        `;
+
+        wallets.forEach(wallet => {
+            const option = document.createElement("option");
+
+            option.value = wallet.id;
+            option.textContent = wallet.name;
+
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Wallet Error:", error);
+
+        select.innerHTML = `
+            <option value="" selected disabled>
+                Gagal memuat Wallet
+            </option>
+        `;
+    }
+}
+
+loadIncomeWallets();
 const savingGoalModal = document.getElementById("savingGoalModal");
 
 if (savingGoalModal) {
