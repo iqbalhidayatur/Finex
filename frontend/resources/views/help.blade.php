@@ -95,8 +95,8 @@
                                 </h2>
                                 <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                                     <div class="accordion-body">
-                                        Buka halaman Report, lalu tambahkan transaksi baru dengan memilih tipe
-                                        (income atau outcome), kategori, nominal, dan tanggal. Transaksi akan langsung
+                                        Buka halaman Dashboard, lalu tambahkan transaksi baru dengan klik button + atau -
+                                        , Lalu isi kategori, nominal, dan tanggal. Transaksi akan langsung
                                         muncul di Dashboard dan Analytics.
                                     </div>
                                 </div>
