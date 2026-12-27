@@ -66,13 +66,13 @@
                                 <div class="set-field">
                                     <label for="name">Name</label>
                                     <input type="text" id="name" name="name"
-                                        value="{{ old('name', auth()->user()->name ?? '') }}" required>
+                                        value="{{ old('name', session('api_user.name', '')) }}" required>
                                 </div>
 
                                 <div class="set-field">
                                     <label for="email">Email</label>
                                     <input type="email" id="email" name="email"
-                                        value="{{ old('email', auth()->user()->email ?? '') }}" required>
+                                        value="{{ old('email', session('api_user.email', '')) }}" required>
                                 </div>
                             </div>
 

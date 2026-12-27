@@ -3,8 +3,8 @@
         <i class="bi bi-person"></i>
     </div>
     <div class="name d-flex justify-content-center align-items-start flex-column">
-        <h3>Serenity dev.</h3>
-        <p>Serenity@gmail.com</p>
+        <h3>{{ session('api_user.name', 'User') }}</h3>
+        <p>{{ session('api_user.email', '') }}</p>
     </div>
 </div>
 
