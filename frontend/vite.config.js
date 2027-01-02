@@ -1,3 +1,4 @@
+
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 
@@ -13,6 +14,9 @@ export default defineConfig({
                 'resources/css/costcalculator.css',
                 'resources/css/dashboard.css',
                 'resources/css/management.css',
+                'resources/css/help.css',
+                'resources/css/settings.css',
+
                 'resources/js/app.js',
                 'resources/js/ai-assistant.js',
                 'resources/js/analytics.js',
@@ -20,6 +24,8 @@ export default defineConfig({
                 'resources/js/costcalculator.js',
                 'resources/js/dashboard.js',
                 'resources/js/management.js',
+                'resources/js/help.js',
+                'resources/js/settings.js',
             ],
             refresh: true,
         }),

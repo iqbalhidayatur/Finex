@@ -53,16 +53,46 @@
                         </div>
                     </div>
 
+                    @php
+                        $monthIncome = collect($transactions)->where('type', 'income')->sum('amount');
+                        $monthOutcome = collect($transactions)->where('type', 'outcome')->sum('amount');
+                    @endphp
+
                     <div class="d-flex flex-row gap-2 w-100 h-100">
-                        <div class="balance card w-100 d-flex justify-content-center align-items-start">
-                            <h2>Balances</h2>
-                            <p>Check your overall balances here</p>
+                        <!-- Card Balances -->
+                        <div class="balance card w-100 d-flex flex-column justify-content-between">
+                            <div class="balance-header d-flex w-100 justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <h2>Balances</h2>
+                                    <p>Check your overall balances here</p>
+                                </div>
+
+                                <!-- Badge Pill Ringkasan -->
+                                <div class="balance-pills d-flex flex-row gap-2">
+                                    <div class="balance-pill pill-income" title="Total Income">
+                                        <i class="bi bi-arrow-down-left"></i>
+                                        <span>+ Rp {{ number_format($monthIncome, 0, ',', '.') }}</span>
+                                    </div>
+                                    <div class="balance-pill pill-outcome" title="Total Outcome">
+                                        <i class="bi bi-arrow-up-right"></i>
+                                        <span>- Rp {{ number_format($monthOutcome, 0, ',', '.') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="value d-flex w-100 flex-row justify-content-between align-items-center">
-                                <h1>
-                                    {{ number_format($totalBalance, 0, ',', '.') }}
+                                <h1 id="balanceAmount" data-balance="Rp {{ number_format($totalBalance, 0, ',', '.') }}">
+                                    Rp {{ number_format($totalBalance, 0, ',', '.') }}
                                 </h1>
-                                <a href="">
-                                    <i class="bi bi-eye-fill"></i>
+                                <button type="button" id="toggleBalance" class="btn-toggle-balance" aria-label="Toggle balance visibility">
+                                    <i class="bi bi-eye-fill" id="toggleBalanceIcon"></i>
+                                </button>
+                            </div>
+
+                            <div class="balance-footer d-flex w-100 justify-content-between align-items-center">
+                                <span><i class="bi bi-wallet2 me-1"></i> {{ $wallets->count() }} Active Wallets</span>
+                                <a href="/report" class="balance-link">
+                                    View Report <i class="bi bi-arrow-right ms-1"></i>
                                 </a>
                             </div>
                         </div>

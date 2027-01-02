@@ -1,10 +1,26 @@
+import { marked } from "marked";
+import DOMPurify from "dompurify";
+
+marked.setOptions({
+    gfm: true,
+    breaks: true
+});
+
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("aiChatForm");
     const input = document.getElementById("aiChatInput");
     const messages = document.getElementById("aiChatMessages");
     const suggestions = document.getElementById("aiSuggestions");
+    const submitButton = form?.querySelector('button[type="submit"]');
 
-    if (!form || !input || !messages) return;
+    if (!form || !input || !messages || !submitButton) return;
+
+    let conversationId = null;
+    let isSending = false;
+
+    const csrfToken = document
+        .querySelector('meta[name="csrf-token"]')
+        ?.getAttribute("content");
 
     function scrollToBottom() {
         messages.scrollTop = messages.scrollHeight;
@@ -17,57 +33,74 @@ document.addEventListener("DOMContentLoaded", () => {
         const content = document.createElement("div");
         content.className = "ai-message-content";
 
-        const paragraph = document.createElement("p");
-        paragraph.textContent = text;
+        const body = document.createElement("div");
+        body.className = "ai-message-body";
+
+        if (sender === "bot") {
+            const markdown = document.createElement("div");
+            markdown.className = "ai-markdown";
+
+            const renderedHTML = marked.parse(text || "");
+
+            markdown.innerHTML = DOMPurify.sanitize(renderedHTML);
+
+            body.append(markdown);
+        } else {
+            body.textContent = text;
+        }
 
         const label = document.createElement("span");
+        label.className = "ai-message-label";
         label.textContent = sender === "user" ? "You" : "Finex AI";
 
-        content.append(paragraph, label);
+        content.append(body, label);
         message.append(content);
 
         if (sender === "bot") {
             const avatar = document.createElement("div");
             avatar.className = "ai-message-avatar";
-            avatar.innerHTML = '<i class="bi bi-stars"></i>';
+
+            const icon = document.createElement("i");
+            icon.className = "bi bi-stars";
+
+            avatar.append(icon);
             message.prepend(avatar);
         }
 
         messages.append(message);
         scrollToBottom();
+
+        return message;
     }
 
-    function getDemoResponse(question) {
-        const text = question.toLowerCase();
-
-        if (text.includes("cash flow") || text.includes("arus kas")) {
-            return "Untuk menganalisis cash flow, bandingkan total pemasukan dan pengeluaran dalam periode yang sama. Pastikan saldo akhir sesuai dengan saldo awal ditambah pemasukan, lalu dikurangi pengeluaran.";
-        }
-
-        if (
-            text.includes("money go") ||
-            text.includes("spending") ||
-            text.includes("pengeluaran")
-        ) {
-            return "Periksa halaman Report dan Analytics untuk melihat kategori pengeluaran terbesar. Tentukan batas anggaran untuk kategori yang paling banyak menyerap uang.";
-        }
-
-        if (
-            text.includes("save") ||
-            text.includes("saving") ||
-            text.includes("tabungan") ||
-            text.includes("budget")
-        ) {
-            return "Tentukan target tabungan bulanan, sisihkan dana di awal periode, lalu tetapkan batas pengeluaran untuk setiap kategori. Pantau progresnya melalui Budgeting dan Saving Goals.";
-        }
-
-        return "Saya menerima pertanyaan Anda. Setelah AI dihubungkan ke backend Finex, saya bisa membantu menganalisis transaksi dan memberikan saran berdasarkan data keuangan Anda.";
+    function addLoadingMessage() {
+        const message = addMessage("Sedang berpikir...", "bot");
+        message.classList.add("ai-message-loading");
+        return message;
     }
 
-    function sendMessage(text) {
+    function setSendingState(sending) {
+        isSending = sending;
+        submitButton.disabled = sending;
+        input.disabled = sending;
+
+        submitButton.innerHTML = sending
+            ? '<span class="spinner-border spinner-border-sm"></span>'
+            : '<i class="bi bi-send"></i>';
+    }
+
+    async function sendMessage(text) {
         const question = text.trim();
 
-        if (!question) return;
+        if (!question || isSending) return;
+
+        if (!csrfToken) {
+            addMessage(
+                "CSRF token tidak ditemukan. Silakan muat ulang halaman.",
+                "bot"
+            );
+            return;
+        }
 
         addMessage(question, "user");
         suggestions?.classList.add("d-none");
@@ -75,9 +108,67 @@ document.addEventListener("DOMContentLoaded", () => {
         input.value = "";
         input.style.height = "auto";
 
-        window.setTimeout(() => {
-            addMessage(getDemoResponse(question), "bot");
-        }, 400);
+        setSendingState(true);
+
+        const loadingMessage = addLoadingMessage();
+
+        try {
+            const response = await fetch("/ai/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-CSRF-TOKEN": csrfToken,
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body: JSON.stringify({
+                    message: question,
+                    conversation_id: conversationId
+                })
+            });
+
+            const data = await response.json();
+
+            loadingMessage.remove();
+
+            if (!response.ok || !data.success) {
+                if (response.status === 401) {
+                    addMessage(
+                        "Sesi login berakhir. Silakan login kembali.",
+                        "bot"
+                    );
+                } else {
+                    addMessage(
+                        data.message ||
+                        "Terjadi kesalahan saat menghubungi FINEX AI.",
+                        "bot"
+                    );
+                }
+
+                return;
+            }
+
+            conversationId = data.conversation_id || conversationId;
+
+            addMessage(
+                data.message || "AI tidak memberikan respons.",
+                "bot"
+            );
+
+        } catch (error) {
+            loadingMessage.remove();
+
+            addMessage(
+                "Tidak dapat terhubung ke FINEX AI. Periksa koneksi backend.",
+                "bot"
+            );
+
+            console.error("FINEX AI error:", error);
+
+        } finally {
+            setSendingState(false);
+            input.focus();
+        }
     }
 
     form.addEventListener("submit", (event) => {

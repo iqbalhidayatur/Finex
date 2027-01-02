@@ -160,6 +160,14 @@
                                     <option value="yyyy-mm-dd">YYYY-MM-DD</option>
                                 </select>
                             </div>
+
+                            <div class="set-field">
+                                <label for="prefLanguage">Language</label>
+                                <select id="prefLanguage" data-pref="language">
+                                    <option value="en" selected>English (Default)</option>
+                                    <option value="id">Bahasa Indonesia</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 

@@ -260,21 +260,29 @@
     font-size: 0.95rem;
 }
 
-/* Actions */
+    /* Actions */
 
 .calculator-actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
     margin-top: 25px;
 }
 
+.calculator-action-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .btn-reset,
-.btn-save {
+.btn-save,
+.btn-save-product {
     padding: 11px 18px;
     border-radius: 8px;
     font-size: 0.82rem;
     font-weight: 600;
+    transition: 0.2s;
 }
 
 .btn-reset {
@@ -283,14 +291,28 @@
     color: var(--text-dark);
 }
 
+.btn-reset:hover {
+    background: #f1f1f1;
+}
+
 .btn-save {
-    border: 1px solid var(--primary);
-    background: var(--primary);
+    border: 1px solid #2563eb;
+    background: #2563eb;
     color: white;
 }
 
 .btn-save:hover {
-    background: var(--primary-dark);
+    background: #1d4ed8;
+}
+
+.btn-save-product {
+    border: 1px solid #2b7451;
+    background: #2b7451;
+    color: white;
+}
+
+.btn-save-product:hover {
+    background: #225d40;
 }
 
 /* Responsive */
@@ -343,4 +365,50 @@
 
 .btn-delete:hover {
     background: rgba(203, 41, 41, 0.1);
+}
+
+#delete-production-product.btn-delete,
+#delete-resell-product.btn-delete,
+#delete-custom-product.btn-delete,
+#delete-other-expense.btn-delete {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--red);
+    font-size: 1.1rem;
+    transition: 0.2s;
+}
+
+#delete-production-product.btn-delete:hover:not(:disabled),
+#delete-resell-product.btn-delete:hover:not(:disabled),
+#delete-custom-product.btn-delete:hover:not(:disabled),
+#delete-other-expense.btn-delete:hover:not(:disabled) {
+    background: rgba(203, 41, 41, 0.1);
+}
+
+#delete-production-product.btn-delete:disabled,
+#delete-resell-product.btn-delete:disabled,
+#delete-custom-product.btn-delete:disabled,
+#delete-other-expense.btn-delete:disabled {
+    color: #bdbdbd;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#delete-production-product.btn-delete:hover:not(:disabled) {
+    background: rgba(203, 41, 41, 0.1);
+}
+
+#delete-production-product.btn-delete:disabled {
+    color: #bdbdbd;
+    opacity: 0.5;
+    cursor: not-allowed;
 }

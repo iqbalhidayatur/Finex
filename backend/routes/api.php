@@ -8,6 +8,12 @@ use App\Http\Controllers\WalletController;
 use App\Http\Controllers\Api\SavingGoalController;
 use App\Http\Controllers\Api\OcrController;
 use App\Ai\Agents\FinanceAssistant;
+use App\Http\Controllers\Api\AIChatController;
+use App\Http\Controllers\Api\RawMaterialController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ResellController;
+use App\Http\Controllers\Api\CustomCalculationController;
+use App\Http\Controllers\Api\OtherExpenseController;
 
 // Health Check
 Route::get('/health', function () {
@@ -45,15 +51,33 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('saving-goals', SavingGoalController::class);
 
     // AI Assistant
-    Route::post('/ai/test', function (Request $request) {
-        $prompt = $request->input(
-            'message',
-            'Perkenalkan dirimu sebagai FINEX AI.'
-        );
-
-        return (new FinanceAssistant)->prompt($prompt);
-    });
+    Route::post('/ai/chat', [AIChatController::class, 'chat']);
 
     // OCR
     Route::post('/ocr/scan', [OcrController::class, 'scan']);
+
+    // Raw Materials
+    Route::apiResource('raw-materials', RawMaterialController::class);
+
+    Route::post(
+        '/raw-materials/{rawMaterial}/prices',
+        [RawMaterialController::class, 'storePrice']
+    );
+
+    Route::get(
+        '/raw-materials/{rawMaterial}/prices',
+        [RawMaterialController::class, 'priceHistory']
+    );
+
+    // Products & Recipes
+    Route::apiResource('products', ProductController::class);
+
+    // Resell Products
+    Route::apiResource('resells', ResellController::class);
+
+    // Custom Calculations
+    Route::apiResource('custom-calculations', CustomCalculationController::class);
+
+    // OTHER
+    Route::apiResource('other-expenses', OtherExpenseController::class);
 });

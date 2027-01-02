@@ -1,3 +1,5 @@
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
 <header class="w-100">
     <div class="btn-header d-flex justify-content-center align-items-center">
         <i class="bi bi-bell-fill"></i>
@@ -105,3 +107,32 @@
         <p>Finex AI can make mistakes. Verify important figures.</p>
     </div>
 </div>
+
+<!-- Mesin Google Translate (Tersembunyi, dikontrol dari Settings) -->
+<div id="google_translate_element" style="display: none;"></div>
+
+<script type="text/javascript">
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'en,id',
+            autoDisplay: false
+        }, 'google_translate_element');
+    }
+
+    // Fungsi global untuk mengubah bahasa lewat cookie Google Translate
+    window.setFinexLanguage = function(lang) {
+        const domain = window.location.hostname;
+        if (lang === 'en') {
+            // Hapus cookie untuk kembali ke bahasa asli (Inggris)
+            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=." + domain;
+        } else {
+            // Set cookie ke bahasa tujuan (id)
+            document.cookie = "googtrans=/en/" + lang + "; path=/;";
+            document.cookie = "googtrans=/en/" + lang + "; path=/; domain=." + domain;
+        }
+        window.location.reload();
+    };
+</script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>

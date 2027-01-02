@@ -710,3 +710,30 @@ function fillOutcomeFormFromOCR(text) {
     });
 });
 
+// Toggle Hide / Show Balance
+const balanceAmount = document.getElementById("balanceAmount");
+const toggleBalanceBtn = document.getElementById("toggleBalance");
+const toggleBalanceIcon = document.getElementById("toggleBalanceIcon");
+
+if (balanceAmount && toggleBalanceBtn && toggleBalanceIcon) {
+    const originalBalance = balanceAmount.dataset.balance;
+    let isHidden = localStorage.getItem("finex:balanceHidden") === "true";
+
+    function updateBalanceView() {
+        if (isHidden) {
+            balanceAmount.textContent = "Rp ••••••••";
+            toggleBalanceIcon.classList.replace("bi-eye-fill", "bi-eye-slash-fill");
+        } else {
+            balanceAmount.textContent = originalBalance;
+            toggleBalanceIcon.classList.replace("bi-eye-slash-fill", "bi-eye-fill");
+        }
+    }
+
+    updateBalanceView();
+
+    toggleBalanceBtn.addEventListener("click", () => {
+        isHidden = !isHidden;
+        localStorage.setItem("finex:balanceHidden", isHidden);
+        updateBalanceView();
+    });
+}

@@ -70,33 +70,115 @@ section {
 }
 
 .balance {
-    line-height: 0;
-    /* tinggi mengikuti card Saving Goals (stretch), minimal 200px */
+    line-height: 1.3;
     height: auto;
     min-height: 200px;
+    padding: 28px 32px;
     border-radius: 25px;
     background-color: var(--primary);
     color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Kembali rapat di tengah seperti semula */
+    gap: 10px;
 }
 
-.balance p {
-    color: var(--text-light);
+.balance-header h2 {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin: 0 0 2px 0;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.balance-header p {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.balance-pills {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.balance-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 50px;
+    background-color: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.balance-pill i {
+    font-size: 0.9rem;
+}
+
+.pill-income i {
+    color: #bbf7d0; /* Hijau muda lembut */
+}
+
+.pill-outcome i {
+    color: #fecaca; /* Merah muda lembut */
+}
+
+.balance .value {
+    margin-top: 6px;
 }
 
 .balance h1 {
-    font-size: 2.5rem;
-    font-weight: 700;
+    font-size: 3rem;       /* Lebih besar agar langsung jadi highlight */
+    font-weight: 800;      /* Lebih tebal dan tegas */
+    margin: 0;
+    letter-spacing: -0.5px;
+    color: #ffffff;
 }
 
-.value a {
-    text-decoration: none;
+.btn-toggle-balance {
+    background: transparent;
+    border: none;
     color: var(--icon-light);
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease;
+}
+
+.btn-toggle-balance:hover {
+    opacity: 0.75;
 }
 
 .value i {
-    font-size: 2rem;
+    font-size: 1.7rem;
 }
 
+.balance-footer {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.balance-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: opacity 0.2s ease;
+}
+
+.balance-link:hover {
+    opacity: 0.8;
+    color: #ffffff;
+}
 
 /* Saving Goals */
 
@@ -142,6 +224,26 @@ section {
 .savings .target p {
     margin: 0;
     color: var(--text-secondary);
+}
+
+/* Latar belakang khusus pill pemasukan (agak biru) */
+.pill-income {
+    background-color: rgba(59, 130, 246, 0.35);
+    border: 1px solid rgba(191, 219, 254, 0.45);
+}
+
+.pill-income i {
+    color: #bfdbfe;
+}
+
+/* Latar belakang khusus pill pengeluaran (agak merah) */
+.pill-outcome {
+    background-color: rgba(239, 68, 68, 0.35);
+    border: 1px solid rgba(254, 202, 202, 0.45);
+}
+
+.pill-outcome i {
+    color: #fecaca;
 }
 
 /* Transaction Overview */

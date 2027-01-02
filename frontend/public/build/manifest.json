@@ -1,6 +1,6 @@
 {
   "resources/css/ai-assistant.css": {
-    "file": "assets/ai-assistant-C_ejZFB1.css",
+    "file": "assets/ai-assistant-DeVZ2z74.css",
     "name": "ai-assistant",
     "names": [
       "ai-assistant.css"
@@ -27,7 +27,7 @@
     "isEntry": true
   },
   "resources/css/costcalculator.css": {
-    "file": "assets/costcalculator-CsMBfWJT.css",
+    "file": "assets/costcalculator-RNtlAx2X.css",
     "name": "costcalculator",
     "names": [
       "costcalculator.css"
@@ -36,7 +36,7 @@
     "isEntry": true
   },
   "resources/css/dashboard.css": {
-    "file": "assets/dashboard-BbJxqIBN.css",
+    "file": "assets/dashboard-BKfCU_vM.css",
     "name": "dashboard",
     "names": [
       "dashboard.css"
@@ -45,12 +45,21 @@
     "isEntry": true
   },
   "resources/css/global.css": {
-    "file": "assets/global-CC_VZjyp.css",
+    "file": "assets/global-bLfO0otW.css",
     "name": "global",
     "names": [
       "global.css"
     ],
     "src": "resources/css/global.css",
+    "isEntry": true
+  },
+  "resources/css/help.css": {
+    "file": "assets/help-D8vR1EtE.css",
+    "name": "help",
+    "names": [
+      "help.css"
+    ],
+    "src": "resources/css/help.css",
     "isEntry": true
   },
   "resources/css/management.css": {
@@ -71,8 +80,17 @@
     "src": "resources/css/report.css",
     "isEntry": true
   },
+  "resources/css/settings.css": {
+    "file": "assets/settings-BIfSlTnF.css",
+    "name": "settings",
+    "names": [
+      "settings.css"
+    ],
+    "src": "resources/css/settings.css",
+    "isEntry": true
+  },
   "resources/js/ai-assistant.js": {
-    "file": "assets/ai-assistant-Bc-hfc0Y.js",
+    "file": "assets/ai-assistant-rl-UPJ8g.js",
     "name": "ai-assistant",
     "src": "resources/js/ai-assistant.js",
     "isEntry": true
@@ -90,15 +108,21 @@
     "isEntry": true
   },
   "resources/js/costcalculator.js": {
-    "file": "assets/costcalculator-MN_uezLn.js",
+    "file": "assets/costcalculator-CNT344Pb.js",
     "name": "costcalculator",
     "src": "resources/js/costcalculator.js",
     "isEntry": true
   },
   "resources/js/dashboard.js": {
-    "file": "assets/dashboard-6l6S0KKG.js",
+    "file": "assets/dashboard-DkbN7sC0.js",
     "name": "dashboard",
     "src": "resources/js/dashboard.js",
+    "isEntry": true
+  },
+  "resources/js/help.js": {
+    "file": "assets/help-CHMl8Zf9.js",
+    "name": "help",
+    "src": "resources/js/help.js",
     "isEntry": true
   },
   "resources/js/management.js": {
@@ -108,9 +132,15 @@
     "isEntry": true
   },
   "resources/js/report.js": {
-    "file": "assets/report-D6c99TWC.js",
+    "file": "assets/report-CGRZNP-y.js",
     "name": "report",
     "src": "resources/js/report.js",
+    "isEntry": true
+  },
+  "resources/js/settings.js": {
+    "file": "assets/settings-DGIUy7Ye.js",
+    "name": "settings",
+    "src": "resources/js/settings.js",
     "isEntry": true
   }
 }

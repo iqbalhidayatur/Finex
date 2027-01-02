@@ -265,3 +265,28 @@ header a {
 .btn-ai i {
     color: var(--text-light);
 }
+
+/* Sembunyikan tooltip "Original text / Rate this translation" saat hover */
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-ZVi9od-aZ2wEe-OiiCO {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* Hilangkan highlight biru pada teks saat kursor di atasnya */
+.goog-text-highlight {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Sembunyikan banner atas Google Translate */
+.goog-te-banner-frame.skiptranslate,
+.skiptranslate iframe {
+    display: none !important;
+}
+
+body {
+    top: 0px !important;
+}

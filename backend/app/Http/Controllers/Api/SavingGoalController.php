@@ -8,11 +8,13 @@ use Illuminate\Http\Request;
 
 class SavingGoalController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         return response()->json([
             'success' => true,
-            'data' => SavingGoal::latest()->get(),
+            'data' => SavingGoal::where('user_id', $request->user()->id)
+                ->latest()
+                ->get(),
         ]);
     }
 
@@ -26,7 +28,9 @@ class SavingGoalController extends Controller
             'target_date' => 'nullable|date',
         ]);
 
-        $goal = SavingGoal::create($validated);
+        $goal = $request->user()
+            ->savingGoals()
+            ->create($validated);
 
         return response()->json([
             'success' => true,
@@ -35,8 +39,13 @@ class SavingGoalController extends Controller
         ], 201);
     }
 
-    public function show(SavingGoal $savingGoal)
+    public function show(Request $request, SavingGoal $savingGoal)
     {
+        abort_unless(
+            $savingGoal->user_id === $request->user()->id,
+            404
+        );
+
         return response()->json([
             'success' => true,
             'data' => $savingGoal,
@@ -45,12 +54,17 @@ class SavingGoalController extends Controller
 
     public function update(Request $request, SavingGoal $savingGoal)
     {
+        abort_unless(
+            $savingGoal->user_id === $request->user()->id,
+            404
+        );
+
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
-            'description' => 'nullable|string',
+            'description' => 'sometimes|nullable|string',
             'target_amount' => 'sometimes|required|numeric|min:0.01',
             'saved_amount' => 'sometimes|required|numeric|min:0',
-            'target_date' => 'nullable|date',
+            'target_date' => 'sometimes|nullable|date',
         ]);
 
         $savingGoal->update($validated);
@@ -58,12 +72,17 @@ class SavingGoalController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Saving goal updated successfully',
-            'data' => $savingGoal,
+            'data' => $savingGoal->fresh(),
         ]);
     }
 
-    public function destroy(SavingGoal $savingGoal)
+    public function destroy(Request $request, SavingGoal $savingGoal)
     {
+        abort_unless(
+            $savingGoal->user_id === $request->user()->id,
+            404
+        );
+
         $savingGoal->delete();
 
         return response()->json([

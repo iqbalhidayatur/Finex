@@ -4,6 +4,7 @@ const DEFAULTS = {
     currency: "IDR",
     range: "30",
     dateFormat: "dd/mm/yyyy",
+    language: "en",
     notifBudget: true,
     notifWeekly: false,
     notifAi: true,
@@ -52,6 +53,11 @@ function applyToFields(prefs) {
 }
 
 let prefs = loadPrefs();
+
+// Sinkronkan bahasa dengan cookie Google Translate saat halaman dibuka
+const langMatch = document.cookie.match(/googtrans=\/en\/(id|en)/);
+prefs.language = langMatch && langMatch[1] ? langMatch[1] : "en";
+
 applyToFields(prefs);
 
 fields.forEach((el) => {
@@ -63,6 +69,11 @@ fields.forEach((el) => {
                 ? "Preferences saved"
                 : "Could not save preferences",
         );
+
+        // Jika yang diubah adalah bahasa, langsung jalankan Google Translate
+        if (key === "language" && typeof window.setFinexLanguage === "function") {
+            window.setFinexLanguage(prefs.language);
+        }
     });
 });
 
@@ -75,6 +86,11 @@ document.getElementById("resetPrefs")?.addEventListener("click", () => {
     } catch {}
     applyToFields(prefs);
     showToast("Preferences reset");
+
+    // Kembalikan bahasa ke default (English) dan hapus cookie googtrans
+    if (typeof window.setFinexLanguage === "function") {
+        window.setFinexLanguage("en");
+    }
 });
 
 // Password confirmation check

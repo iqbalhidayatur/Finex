@@ -41,12 +41,25 @@
                         required
                     >
 
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Password"
-                        required
-                    >
+                    <div class="password-wrapper position-relative w-100">
+                        <input
+                            type="password"
+                            name="password"
+                            id="loginPassword"
+                            placeholder="Password"
+                            class="w-100"
+                            style="padding: 0 40px;"
+                            required
+                        >
+                        <button
+                            type="button"
+                            id="togglePassword"
+                            class="btn-toggle-password position-absolute top-50 end-0 translate-middle-y me-3 border-0 bg-transparent p-0"
+                            aria-label="Toggle password visibility"
+                        >
+                            <i class="bi bi-eye-fill" id="togglePasswordIcon"></i>
+                        </button>
+                    </div>
 
                     <p class="pt-3 d-flex w-100 justify-content-end">
                         <a href="">Forgot Password?</a>
@@ -65,5 +78,24 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    const loginPassword = document.getElementById('loginPassword');
+    const togglePassword = document.getElementById('togglePassword');
+    const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+
+    if (loginPassword && togglePassword && togglePasswordIcon) {
+        togglePassword.addEventListener('click', () => {
+            const isPassword = loginPassword.type === 'password';
+            loginPassword.type = isPassword ? 'text' : 'password';
+
+            if (isPassword) {
+                togglePasswordIcon.classList.replace('bi-eye-fill', 'bi-eye-slash-fill');
+            } else {
+                togglePasswordIcon.classList.replace('bi-eye-slash-fill', 'bi-eye-fill');
+            }
+        });
+    }
+    </script>
 </body>
 </html>
